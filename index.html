@@ -77,6 +77,10 @@
             transition: background-color 0.3s;
         }
 
+        nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
         nav a:hover {
             background-color: rgba(255, 255, 255, 0.15);
         }
@@ -111,6 +115,12 @@
         .btn-primary:hover {
             background-color: #d9046e;
             transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .btn-secondary {
@@ -200,6 +210,17 @@
             width: 100%;
             background-size: cover;
             background-position: center;
+            position: relative;
+        }
+
+        .event-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7));
         }
 
         .event-details {
@@ -274,10 +295,18 @@
             color: white;
         }
 
+        .btn-buy:hover {
+            background-color: #2d0880;
+        }
+
         .btn-details {
             background-color: var(--light);
             color: var(--dark);
             border: 1px solid #ddd;
+        }
+
+        .btn-details:hover {
+            background-color: #e9ecef;
         }
 
         /* Sidebar - My Tickets & Features */
@@ -321,6 +350,8 @@
         .ticket-info p {
             font-size: 0.9rem;
             color: var(--gray);
+            display: flex;
+            align-items: center;
         }
 
         .ticket-status-icon {
@@ -328,6 +359,7 @@
             height: 10px;
             border-radius: 50%;
             margin-right: 0.5rem;
+            display: inline-block;
         }
 
         .status-valid {
@@ -346,6 +378,13 @@
             padding: 0.4rem 0.8rem;
             font-size: 0.8rem;
             border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-small:hover {
+            opacity: 0.9;
         }
 
         .platform-features {
@@ -384,17 +423,30 @@
             z-index: 2000;
             justify-content: center;
             align-items: center;
+            padding: 1rem;
         }
 
         .modal-content {
             background-color: white;
             border-radius: 15px;
-            width: 90%;
+            width: 100%;
             max-width: 600px;
             max-height: 90vh;
             overflow-y: auto;
             padding: 2rem;
             position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         .close-modal {
@@ -404,6 +456,17 @@
             font-size: 1.8rem;
             cursor: pointer;
             color: var(--gray);
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            color: var(--dark);
         }
 
         .modal-title {
@@ -430,6 +493,13 @@
             border: 1px solid #ddd;
             border-radius: 8px;
             font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 12, 163, 0.1);
         }
 
         .identity-verify {
@@ -460,6 +530,13 @@
             font-size: 0.9rem;
             color: var(--gray);
             margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .transfer-info input {
+            width: auto;
         }
 
         /* Footer */
@@ -516,6 +593,18 @@
             gap: 1rem;
             z-index: 3000;
             display: none;
+            animation: toastSlideIn 0.3s ease;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
 
         .toast-success {
@@ -542,10 +631,15 @@
             nav ul {
                 flex-wrap: wrap;
                 justify-content: center;
+                gap: 0.5rem;
             }
 
             .event-filters {
                 flex-direction: column;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -560,16 +654,16 @@
             </div>
             <nav>
                 <ul>
-                    <li><a href="#" class="active">Events</a></li>
-                    <li><a href="#">My Tickets</a></li>
-                    <li><a href="#">Sell Tickets</a></li>
-                    <li><a href="#">Waitlist</a></li>
-                    <li><a href="#">Check-In</a></li>
+                    <li><a href="#" class="active" onclick="setActiveNav(this)">Events</a></li>
+                    <li><a href="#" onclick="setActiveNav(this); showMyTickets()">My Tickets</a></li>
+                    <li><a href="#" onclick="setActiveNav(this); showSellModal()">Sell Tickets</a></li>
+                    <li><a href="#" onclick="setActiveNav(this); showWaitlist()">Waitlist</a></li>
+                    <li><a href="#" onclick="setActiveNav(this); showCheckIn()">Check-In</a></li>
                 </ul>
             </nav>
             <div class="user-menu">
-                <span>John Doe</span>
-                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                <span id="userName">John Doe</span>
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iIzNhMGNhMyIvPjxwYXRoIGQ9Ik0yMCAxMEMyMi43NjE0IDEwIDI1IDEyLjIzODYgMjUgMTVDMjUgMTcuNzYxNCAyMi43NjE0IDIwIDIwIDIwQzE3LjIzODYgMjAgMTUgMTcuNzYxNCAxNSAxNUMxNSAxMi4yMzg2IDE3LjIzODYgMTAgMjAgMTBaTTIwIDIyLjVDMjMuNTUgMjIuNSAzMyAyNC43NSAzMyAyOC41VjMwSDdWMjguNUM3IDI0Ljc1IDE2LjQ1IDIyLjUgMjAgMjIuNVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'">
                 <button class="btn btn-secondary" onclick="showModal('transferModal')">
                     <i class="fas fa-exchange-alt"></i> Transfer
                 </button>
@@ -618,28 +712,8 @@
                 <h3 class="sidebar-title">
                     <i class="fas fa-ticket-alt"></i> My Tickets
                 </h3>
-                <div class="my-tickets">
-                    <div class="ticket-item">
-                        <div class="ticket-info">
-                            <h4>Coldplay: Music of the Spheres</h4>
-                            <p><span class="ticket-status-icon status-valid"></span> Valid • Seat: A12 • June 15, 2024</p>
-                        </div>
-                        <button class="btn btn-small btn-primary" onclick="showTicketDetails('ticket1')">View</button>
-                    </div>
-                    <div class="ticket-item">
-                        <div class="ticket-info">
-                            <h4>Tech Innovators Conference</h4>
-                            <p><span class="ticket-status-icon status-used"></span> Used • VIP Pass • May 5, 2024</p>
-                        </div>
-                        <button class="btn btn-small btn-secondary" disabled>Used</button>
-                    </div>
-                    <div class="ticket-item">
-                        <div class="ticket-info">
-                            <h4>NBA Finals: Lakers vs Celtics</h4>
-                            <p><span class="ticket-status-icon status-transferred"></span> Transferred • Seat: Section 102 • July 10, 2024</p>
-                        </div>
-                        <button class="btn btn-small btn-secondary" onclick="showTransferHistory()">History</button>
-                    </div>
+                <div class="my-tickets" id="myTickets">
+                    <!-- Tickets will be populated by JavaScript -->
                 </div>
             </div>
 
@@ -684,7 +758,7 @@
     <!-- Buy Ticket Modal -->
     <div id="buyModal" class="modal">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeModal('buyModal')">&times;</span>
+            <button class="close-modal" onclick="closeModal('buyModal')">&times;</button>
             <h2 class="modal-title">Purchase Ticket</h2>
             <form id="buyForm" onsubmit="handleBuyTicket(event)">
                 <div class="form-group">
@@ -707,13 +781,13 @@
                     <p>To comply with our secure ticketing policy, you must verify your identity. This ticket will be permanently linked to you and can only be transferred through our official face-value exchange.</p>
                     <div class="form-group">
                         <label for="fullName">Full Legal Name</label>
-                        <input type="text" id="fullName" placeholder="As it appears on your ID" required>
+                        <input type="text" id="fullName" placeholder="As it appears on your ID" value="John Doe" required>
                     </div>
                     <div class="form-group">
                         <label for="idType">ID Type</label>
                         <select id="idType" required>
                             <option value="">Select ID type...</option>
-                            <option value="driver">Driver's License</option>
+                            <option value="driver" selected>Driver's License</option>
                             <option value="passport">Passport</option>
                             <option value="state">State ID</option>
                         </select>
@@ -723,7 +797,7 @@
                     <label for="paymentMethod">Payment Method</label>
                     <select id="paymentMethod" required>
                         <option value="">Select payment...</option>
-                        <option value="stripe">Credit/Debit Card (Stripe)</option>
+                        <option value="stripe" selected>Credit/Debit Card (Stripe)</option>
                         <option value="paypal">PayPal</option>
                     </select>
                 </div>
@@ -731,7 +805,7 @@
                     <h4><i class="fas fa-info-circle"></i> Transfer Policy</h4>
                     <p>This ticket is identity-locked to you. If you cannot attend, you may list it for transfer at face value on our official waitlist. Resale above face value is prohibited and will result in ticket cancellation.</p>
                     <div class="transfer-info">
-                        <input type="checkbox" id="agreeTransfer" required>
+                        <input type="checkbox" id="agreeTransfer" required checked>
                         <label for="agreeTransfer">I agree to the transfer policy and terms of service</label>
                     </div>
                 </div>
@@ -745,15 +819,15 @@
     <!-- Transfer Ticket Modal -->
     <div id="transferModal" class="modal">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeModal('transferModal')">&times;</span>
+            <button class="close-modal" onclick="closeModal('transferModal')">&times;</button>
             <h2 class="modal-title">Transfer Ticket</h2>
             <form id="transferForm" onsubmit="handleTransferTicket(event)">
                 <div class="form-group">
                     <label for="transferTicket">Select Ticket to Transfer</label>
-                    <select id="transferTicket" required>
+                    <select id="transferTicket" required onchange="updateTransferPrice()">
                         <option value="">Choose a ticket...</option>
-                        <option value="coldplay-ticket">Coldplay: Music of the Spheres (Seat A12)</option>
-                        <option value="tech-ticket">Tech Innovators Conference (VIP Pass)</option>
+                        <option value="coldplay-ticket" data-price="120">Coldplay: Music of the Spheres (Seat A12)</option>
+                        <option value="hamilton-ticket" data-price="180">Hamilton on Broadway (Orchestra B5)</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -763,7 +837,7 @@
                 <div class="form-group">
                     <label for="transferPrice">Transfer Price (Face Value)</label>
                     <div style="display: flex; align-items: center; gap: 1rem;">
-                        <input type="number" id="transferPrice" value="120" readonly style="background-color: #f0f0f0;">
+                        <input type="number" id="transferPrice" value="120" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
                         <span>USD</span>
                     </div>
                     <small>The price is locked at the original face value. You cannot modify it.</small>
@@ -782,14 +856,20 @@
     <!-- Check-In Modal -->
     <div id="checkinModal" class="modal">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeModal('checkinModal')">&times;</span>
+            <button class="close-modal" onclick="closeModal('checkinModal')">&times;</button>
             <h2 class="modal-title">Event Check-In</h2>
             <div style="text-align: center; padding: 2rem 0;">
                 <div style="background-color: #f8f9fa; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
                     <i class="fas fa-qrcode" style="font-size: 5rem; color: var(--primary); margin-bottom: 1rem;"></i>
                     <h3>Scan QR Code</h3>
                     <p>Present this QR code at the event entrance for real-time validation.</p>
-                    <div id="qrCode" style="width: 200px; height: 200px; margin: 1rem auto; background: url('https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=SecureTicket-TicketID-789XYZ-Verified') no-repeat center; background-size: contain;"></div>
+                    <div id="qrCode" style="width: 200px; height: 200px; margin: 1rem auto; background: linear-gradient(45deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                        <div style="background: white; padding: 1rem; border-radius: 5px;">
+                            <div style="font-family: monospace; font-size: 0.8rem; color: var(--dark);">SecureTicket</div>
+                            <div style="font-weight: bold; font-size: 1.2rem;">TICKET-789XYZ</div>
+                            <div style="font-size: 0.7rem;">John Doe • Seat A12</div>
+                        </div>
+                    </div>
                     <p><strong>Ticket ID:</strong> 789XYZ</p>
                     <p><strong>Status:</strong> <span class="ticket-status status-valid">VALID</span></p>
                 </div>
@@ -806,9 +886,42 @@
         </div>
     </div>
 
+    <!-- Sell Ticket Modal -->
+    <div id="sellModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('sellModal')">&times;</button>
+            <h2 class="modal-title">Sell Ticket on Waitlist</h2>
+            <form id="sellForm" onsubmit="handleSellTicket(event)">
+                <div class="form-group">
+                    <label for="sellTicket">Select Ticket to Sell</label>
+                    <select id="sellTicket" required onchange="updateSellPrice()">
+                        <option value="">Choose a ticket...</option>
+                        <option value="coldplay-ticket" data-price="120">Coldplay: Music of the Spheres (Seat A12)</option>
+                        <option value="hamilton-ticket" data-price="180">Hamilton on Broadway (Orchestra B5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sellPrice">Selling Price (Face Value)</label>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <input type="number" id="sellPrice" value="120" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                        <span>USD</span>
+                    </div>
+                    <small>The price is locked at the original face value. You cannot sell above face value.</small>
+                </div>
+                <div class="identity-verify">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important Notice</h4>
+                    <p>When you list a ticket on the waitlist, it will be immediately available for other verified users to purchase at face value. Once sold, the ticket will be transferred to the new owner after identity verification.</p>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    <i class="fas fa-list-alt"></i> List on Waitlist
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="toast">
-        <i class="fas fa-check-circle"></i>
+        <i id="toastIcon" class="fas fa-check-circle"></i>
         <span id="toastMessage">Operation completed successfully!</span>
     </div>
 
@@ -822,23 +935,23 @@
             <div class="footer-section">
                 <h3>Quick Links</h3>
                 <ul class="footer-links">
-                    <li><a href="#">How It Works</a></li>
-                    <li><a href="#">FAQ</a></li>
-                    <li><a href="#">Privacy Policy</a></li>
-                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#" onclick="showToast('How It Works page would open here', 'success')">How It Works</a></li>
+                    <li><a href="#" onclick="showToast('FAQ page would open here', 'success')">FAQ</a></li>
+                    <li><a href="#" onclick="showToast('Privacy Policy page would open here', 'success')">Privacy Policy</a></li>
+                    <li><a href="#" onclick="showToast('Terms of Service page would open here', 'success')">Terms of Service</a></li>
                 </ul>
             </div>
             <div class="footer-section">
                 <h3>Contact</h3>
                 <ul class="footer-links">
-                    <li><a href="mailto:support@secureticket.com">support@secureticket.com</a></li>
-                    <li><a href="tel:+18005551234">1-800-555-1234</a></li>
-                    <li><a href="#">Live Chat</a></li>
+                    <li><a href="mailto:support@secureticket.com" onclick="showToast('Email client would open', 'success')">support@secureticket.com</a></li>
+                    <li><a href="tel:+18005551234" onclick="showToast('Phone would dial 1-800-555-1234', 'success')">1-800-555-1234</a></li>
+                    <li><a href="#" onclick="showToast('Live chat would open', 'success')">Live Chat</a></li>
                 </ul>
             </div>
             <div class="footer-section">
                 <h3>Technology Partners</h3>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
                     <div style="background: white; padding: 0.5rem 1rem; border-radius: 5px; font-weight: bold; color: var(--primary);">Stripe</div>
                     <div style="background: white; padding: 0.5rem 1rem; border-radius: 5px; font-weight: bold; color: green;">AWS</div>
                     <div style="background: white; padding: 0.5rem 1rem; border-radius: 5px; font-weight: bold; color: black;">Redis</div>
@@ -848,80 +961,156 @@
     </footer>
 
     <script>
-        // Event Data
-        const events = [
-            {
-                id: 1,
-                title: "Coldplay: Music of the Spheres",
-                category: "music",
-                date: "2024-06-15",
-                time: "19:00",
-                venue: "Madison Square Garden, NY",
-                price: 120,
-                status: "available",
-                image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: 2,
-                title: "Tech Innovators Conference",
-                category: "conference",
-                date: "2024-07-22",
-                time: "09:00",
-                venue: "Moscone Center, SF",
-                price: 299,
-                status: "soldout",
-                image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: 3,
-                title: "NBA Finals: Lakers vs Celtics",
-                category: "sports",
-                date: "2024-07-10",
-                time: "20:30",
-                venue: "Staples Center, LA",
-                price: 450,
-                status: "waitlist",
-                image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: 4,
-                title: "Hamilton on Broadway",
-                category: "theater",
-                date: "2024-08-05",
-                time: "14:00",
-                venue: "Richard Rodgers Theatre, NY",
-                price: 180,
-                status: "available",
-                image: "https://images.unsplash.com/photo-1547153760-18fc86324498?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: 5,
-                title: "Taylor Swift: The Eras Tour",
-                category: "music",
-                date: "2024-09-12",
-                time: "18:30",
-                venue: "SoFi Stadium, LA",
-                price: 250,
-                status: "available",
-                image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: 6,
-                title: "US Open Tennis Finals",
-                category: "sports",
-                date: "2024-09-08",
-                time: "16:00",
-                venue: "Arthur Ashe Stadium, NY",
-                price: 320,
-                status: "waitlist",
-                image: "https://images.unsplash.com/photo-1622279457486-62dcc4a43126?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-            }
-        ];
+        // Application State
+        const state = {
+            userTickets: [
+                {
+                    id: 'ticket1',
+                    event: 'Coldplay: Music of the Spheres',
+                    seat: 'A12',
+                    date: 'June 15, 2024',
+                    status: 'valid',
+                    price: 120,
+                    qrCode: '789XYZ'
+                },
+                {
+                    id: 'ticket2',
+                    event: 'Tech Innovators Conference',
+                    seat: 'VIP Pass',
+                    date: 'May 5, 2024',
+                    status: 'used',
+                    price: 299,
+                    qrCode: '456ABC'
+                },
+                {
+                    id: 'ticket3',
+                    event: 'NBA Finals: Lakers vs Celtics',
+                    seat: 'Section 102',
+                    date: 'July 10, 2024',
+                    status: 'transferred',
+                    price: 450,
+                    qrCode: '123DEF'
+                }
+            ],
+            events: [
+                {
+                    id: 1,
+                    title: "Coldplay: Music of the Spheres",
+                    category: "music",
+                    date: "2024-06-15",
+                    time: "19:00",
+                    venue: "Madison Square Garden, NY",
+                    price: 120,
+                    status: "available",
+                    image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    id: 2,
+                    title: "Tech Innovators Conference",
+                    category: "conference",
+                    date: "2024-07-22",
+                    time: "09:00",
+                    venue: "Moscone Center, SF",
+                    price: 299,
+                    status: "soldout",
+                    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    id: 3,
+                    title: "NBA Finals: Lakers vs Celtics",
+                    category: "sports",
+                    date: "2024-07-10",
+                    time: "20:30",
+                    venue: "Staples Center, LA",
+                    price: 450,
+                    status: "waitlist",
+                    image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    id: 4,
+                    title: "Hamilton on Broadway",
+                    category: "theater",
+                    date: "2024-08-05",
+                    time: "14:00",
+                    venue: "Richard Rodgers Theatre, NY",
+                    price: 180,
+                    status: "available",
+                    image: "https://images.unsplash.com/photo-1547153760-18fc86324498?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    id: 5,
+                    title: "Taylor Swift: The Eras Tour",
+                    category: "music",
+                    date: "2024-09-12",
+                    time: "18:30",
+                    venue: "SoFi Stadium, LA",
+                    price: 250,
+                    status: "available",
+                    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    id: 6,
+                    title: "US Open Tennis Finals",
+                    category: "sports",
+                    date: "2024-09-08",
+                    time: "16:00",
+                    venue: "Arthur Ashe Stadium, NY",
+                    price: 320,
+                    status: "waitlist",
+                    image: "https://images.unsplash.com/photo-1622279457486-62dcc4a43126?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                }
+            ]
+        };
 
-        // Initialize Events
-        function renderEvents(filteredEvents = events) {
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderEvents();
+            renderUserTickets();
+            
+            // Set min date to today for date filter
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            
+            // Set up image error handlers
+            setupImageHandlers();
+            
+            console.log('Ticketing Platform initialized successfully');
+        });
+
+        // Navigation Functions
+        function setActiveNav(element) {
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function showMyTickets() {
+            showToast('My Tickets section loaded', 'success');
+            renderUserTickets();
+        }
+
+        function showSellModal() {
+            showModal('sellModal');
+        }
+
+        function showWaitlist() {
+            showToast('Waitlist functionality would display here', 'success');
+        }
+
+        function showCheckIn() {
+            showModal('checkinModal');
+        }
+
+        // Event Rendering
+        function renderEvents(filteredEvents = state.events) {
             const eventsGrid = document.getElementById('eventsGrid');
             eventsGrid.innerHTML = '';
+            
+            if (filteredEvents.length === 0) {
+                eventsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--gray);">No events match your filters</div>';
+                return;
+            }
             
             filteredEvents.forEach(event => {
                 const statusClass = `status-${event.status}`;
@@ -930,7 +1119,9 @@
                 const eventCard = document.createElement('div');
                 eventCard.className = 'event-card';
                 eventCard.innerHTML = `
-                    <div class="event-image" style="background-image: url('${event.image}')"></div>
+                    <div class="event-image" style="background-image: url('${event.image}')" 
+                         onerror="this.style.background='linear-gradient(135deg, var(--primary), var(--secondary))'">
+                    </div>
                     <div class="event-details">
                         <div class="ticket-status ${statusClass}">${statusText}</div>
                         <h3 class="event-title">${event.title}</h3>
@@ -954,13 +1145,40 @@
             });
         }
 
+        // User Tickets Rendering
+        function renderUserTickets() {
+            const myTickets = document.getElementById('myTickets');
+            myTickets.innerHTML = '';
+            
+            state.userTickets.forEach(ticket => {
+                const statusClass = `status-${ticket.status}`;
+                const statusIcon = `status-${ticket.status}`;
+                const statusText = ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1);
+                
+                const ticketItem = document.createElement('div');
+                ticketItem.className = 'ticket-item';
+                ticketItem.innerHTML = `
+                    <div class="ticket-info">
+                        <h4>${ticket.event}</h4>
+                        <p><span class="ticket-status-icon ${statusIcon}"></span> ${statusText} • Seat: ${ticket.seat} • ${ticket.date}</p>
+                    </div>
+                    <button class="btn btn-small ${ticket.status === 'valid' ? 'btn-primary' : 'btn-secondary'}" 
+                            onclick="${ticket.status === 'valid' ? `showTicketDetails('${ticket.id}')` : 'showTicketHistory()'}" 
+                            ${ticket.status === 'used' ? 'disabled' : ''}>
+                        ${ticket.status === 'valid' ? 'View' : ticket.status === 'used' ? 'Used' : 'History'}
+                    </button>
+                `;
+                myTickets.appendChild(ticketItem);
+            });
+        }
+
         // Filter Events
         function filterEvents() {
             const category = document.getElementById('category').value;
             const date = document.getElementById('date').value;
             const search = document.getElementById('search').value.toLowerCase();
             
-            let filtered = events;
+            let filtered = state.events;
             
             if (category !== 'all') {
                 filtered = filtered.filter(event => event.category === category);
@@ -973,7 +1191,8 @@
             if (search) {
                 filtered = filtered.filter(event => 
                     event.title.toLowerCase().includes(search) || 
-                    event.venue.toLowerCase().includes(search)
+                    event.venue.toLowerCase().includes(search) ||
+                    event.category.toLowerCase().includes(search)
                 );
             }
             
@@ -990,9 +1209,15 @@
         }
 
         function showBuyModal(eventId) {
-            const event = events.find(e => e.id === eventId);
+            const event = state.events.find(e => e.id === eventId);
             if (event) {
-                document.getElementById('eventSelect').value = event.title.toLowerCase().replace(/:.*/, '');
+                const eventSelect = document.getElementById('eventSelect');
+                for (let i = 0; i < eventSelect.options.length; i++) {
+                    if (eventSelect.options[i].text.includes(event.title.split(':')[0])) {
+                        eventSelect.selectedIndex = i;
+                        break;
+                    }
+                }
                 showModal('buyModal');
             }
         }
@@ -1002,52 +1227,155 @@
             event.preventDefault();
             const quantity = document.getElementById('ticketQuantity').value;
             const eventName = document.getElementById('eventSelect').options[document.getElementById('eventSelect').selectedIndex].text;
+            const fullName = document.getElementById('fullName').value;
             
-            showToast(`Successfully purchased ${quantity} ticket(s) for ${eventName}! Ticket(s) have been identity-locked to your account.`, 'success');
+            // Update user name if changed
+            if (fullName !== state.userTickets[0].event.split(':')[0]) {
+                document.getElementById('userName').textContent = fullName;
+                state.userTickets[0].event = `${eventName.split(':')[0]}: ${eventName.split(':')[1]}`;
+            }
+            
+            showToast(`Successfully purchased ${quantity} ticket(s) for ${eventName}! Ticket(s) have been identity-locked to ${fullName}.`, 'success');
             closeModal('buyModal');
             
-            // Simulate adding ticket to "My Tickets"
-            setTimeout(() => {
-                showToast("Your digital ticket is now available in 'My Tickets'. Identity verification complete.", 'success');
-            }, 1000);
+            // Add new ticket to user's tickets
+            if (eventName.includes('Coldplay')) {
+                state.userTickets.unshift({
+                    id: 'ticket' + Date.now(),
+                    event: eventName,
+                    seat: 'B' + Math.floor(Math.random() * 20 + 1),
+                    date: formatDate('2024-06-15'),
+                    status: 'valid',
+                    price: 120,
+                    qrCode: 'NEW' + Math.floor(Math.random() * 1000)
+                });
+            }
+            
+            renderUserTickets();
+        }
+
+        function updateTransferPrice() {
+            const select = document.getElementById('transferTicket');
+            const selectedOption = select.options[select.selectedIndex];
+            const price = selectedOption.getAttribute('data-price');
+            if (price) {
+                document.getElementById('transferPrice').value = price;
+            }
         }
 
         function handleTransferTicket(event) {
             event.preventDefault();
             const recipient = document.getElementById('recipientEmail').value;
+            const ticketSelect = document.getElementById('transferTicket');
+            const ticketName = ticketSelect.options[ticketSelect.selectedIndex].text;
             
-            showToast(`Transfer initiated to ${recipient}. Recipient must complete identity verification within 24 hours.`, 'success');
+            if (!recipient.includes('@')) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            showToast(`Transfer initiated to ${recipient} for ${ticketName}. Recipient must complete identity verification within 24 hours.`, 'success');
             closeModal('transferModal');
+            
+            // Update ticket status
+            const ticketIndex = state.userTickets.findIndex(t => t.event.includes(ticketName.split('(')[0].trim()));
+            if (ticketIndex !== -1) {
+                state.userTickets[ticketIndex].status = 'transferred';
+                renderUserTickets();
+            }
         }
 
-        // Check-In Simulation
+        function updateSellPrice() {
+            const select = document.getElementById('sellTicket');
+            const selectedOption = select.options[select.selectedIndex];
+            const price = selectedOption.getAttribute('data-price');
+            if (price) {
+                document.getElementById('sellPrice').value = price;
+            }
+        }
+
+        function handleSellTicket(event) {
+            event.preventDefault();
+            const ticketSelect = document.getElementById('sellTicket');
+            const ticketName = ticketSelect.options[ticketSelect.selectedIndex].text;
+            
+            showToast(`Ticket listed on waitlist: ${ticketName}. It will be available for other users to purchase at face value.`, 'success');
+            closeModal('sellModal');
+        }
+
+        // Check-In Functions
         function simulateCheckIn() {
+            const qrElement = document.getElementById('qrCode');
+            qrElement.innerHTML = '<div style="color: white; text-align: center;"><i class="fas fa-check-circle" style="font-size: 3rem;"></i><p>CHECKED IN</p></div>';
+            qrElement.style.background = 'linear-gradient(45deg, var(--success), #2ecc71)';
+            
             showToast("Check-in successful! Ticket marked as used. Enjoy the event!", 'success');
+            
             setTimeout(() => {
                 closeModal('checkinModal');
+                // Update ticket status
+                const ticketIndex = state.userTickets.findIndex(t => t.status === 'valid');
+                if (ticketIndex !== -1) {
+                    state.userTickets[ticketIndex].status = 'used';
+                    renderUserTickets();
+                }
             }, 2000);
         }
 
         function showTicketDetails(ticketId) {
-            showModal('checkinModal');
+            const ticket = state.userTickets.find(t => t.id === ticketId);
+            if (ticket && ticket.status === 'valid') {
+                showModal('checkinModal');
+            } else {
+                showToast('This ticket is no longer valid for check-in', 'error');
+            }
         }
 
-        function showTransferHistory() {
-            showToast("Transfer history loaded. All transfers were at face value as per platform policy.", 'success');
+        function showTicketHistory() {
+            showToast('Ticket transfer history loaded. All transfers were at face value as per platform policy.', 'success');
         }
 
         function showEventDetails(eventId) {
-            const event = events.find(e => e.id === eventId);
-            alert(`Event Details:\n\n${event.title}\n\nDate: ${formatDate(event.date)}\nTime: ${event.time}\nVenue: ${event.venue}\nPrice: $${event.price}\n\nThis event uses identity-locked ticketing. All tickets are non-transferable except through the official face-value waitlist.`);
+            const event = state.events.find(e => e.id === eventId);
+            if (event) {
+                const modalContent = `
+                    <div style="max-width: 500px; margin: 0 auto;">
+                        <h3 style="color: var(--primary); margin-bottom: 1rem;">${event.title}</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div><strong>Date:</strong> ${formatDate(event.date)}</div>
+                            <div><strong>Time:</strong> ${event.time}</div>
+                            <div><strong>Venue:</strong> ${event.venue}</div>
+                            <div><strong>Price:</strong> $${event.price}</div>
+                            <div><strong>Category:</strong> ${event.category}</div>
+                            <div><strong>Status:</strong> <span class="ticket-status status-${event.status}">${event.status.toUpperCase()}</span></div>
+                        </div>
+                        <div class="identity-verify">
+                            <h4><i class="fas fa-shield-alt"></i> Secure Ticketing Policy</h4>
+                            <p>This event uses identity-locked ticketing. All tickets are non-transferable except through the official face-value waitlist. Resale above face value is prohibited.</p>
+                        </div>
+                    </div>
+                `;
+                
+                alert(`Event Details:\n\n${event.title}\n\nDate: ${formatDate(event.date)}\nTime: ${event.time}\nVenue: ${event.venue}\nPrice: $${event.price}\nCategory: ${event.category}\nStatus: ${event.status.toUpperCase()}\n\nThis event uses identity-locked ticketing.`);
+            }
         }
 
         // Toast Notification
         function showToast(message, type) {
             const toast = document.getElementById('toast');
             const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
             
             toastMessage.textContent = message;
             toast.className = `toast toast-${type}`;
+            
+            // Update icon based on type
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle';
+            }
+            
             toast.style.display = 'flex';
             
             setTimeout(() => {
@@ -1061,6 +1389,14 @@
             return new Date(dateString).toLocaleDateString('en-US', options);
         }
 
+        function setupImageHandlers() {
+            // Set up fallback for user avatar
+            const avatar = document.querySelector('.user-menu img');
+            avatar.onerror = function() {
+                this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iIzNhMGNhMyIvPjxwYXRoIGQ9Ik0yMCAxMEMyMi43NjE0IDEwIDI1IDEyLjIzODYgMjUgMTVDMjUgMTcuNzYxNCAyMi43NjE0IDIwIDIwIDIwQzE3LjIzODYgMjAgMTUgMTcuNzYxNCAxNSAxNUMxNSAxMi4yMzg2IDE3LjIzODYgMTAgMjAgMTBaTTIwIDIyLjVDMjMuNTUgMjIuNSAzMyAyNC43NSAzMyAyOC41VjMwSDdWMjguNUM3IDI0Ljc1IDE2LjQ1IDIyLjUgMjAgMjIuNVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
+            };
+        }
+
         // Close modal when clicking outside
         window.onclick = function(event) {
             const modals = document.querySelectorAll('.modal');
@@ -1071,14 +1407,25 @@
             });
         };
 
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            renderEvents();
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // ESC to close modals
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
             
-            // Set min date to today for date filter
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('date').min = today;
+            // Ctrl+F to focus search
+            if (event.ctrlKey && event.key === 'f') {
+                event.preventDefault();
+                document.getElementById('search').focus();
+            }
         });
+
+        // Initialize transfer price
+        updateTransferPrice();
+        updateSellPrice();
     </script>
 </body>
 </html>
